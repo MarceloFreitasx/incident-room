@@ -27,3 +27,4 @@ Shared interfaces live in `docs/contracts/`. If your change affects one, open th
 ## Guides
 - Data & detection: `docs/guides/gaurav-data-and-detection.md`
 - Agents & orchestration: `docs/guides/hari-agents.md`
+- Product, backend & frontend: `docs/guides/marcelo-product-and-backend.md`
