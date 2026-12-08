@@ -1,0 +1,24 @@
+# Secrets
+.env
+*.key
+
+# Data (never commit LogHub copies)
+data/
+*.log
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
