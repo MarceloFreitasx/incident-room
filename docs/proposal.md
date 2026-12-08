@@ -6,7 +6,7 @@
 **Allocated topic:** #7 IncidentRoom, Multi-Agent Log Investigation
 **Proposal date:** 2026-12-08 (topic allocated 2026-11-23)
 
-> Items marked **[TBD]** are open decisions that the team will settle in the first week. Each one is tracked as a GitHub issue.
+> Technology decisions were settled on 2026-12-08 (see Section 7).
 
 ---
 
@@ -78,7 +78,7 @@ The product is a simulated operations environment. It never connects to or execu
 
 - **Dataset:** LogHub **HDFS_v1**: Hadoop Distributed File System logs. Labelled per block (`BlockId` → Normal/Anomaly). 38.7 hours, ~11.2 million lines, 1.47 GiB.
 - **Source:** github.com/logpai/loghub, download from Zenodo record 8196385.
-- **Terms:** freely available for research and academic work. We must cite the Loghub (ISSRE 2023) and Loghub-2.0 (ISSTA 2024) papers. **[TBD]**: confirm the exact license in the repository's LICENSE file and record it here.
+- **Terms:** freely available for research and academic work. The repository's custom "LICENSE OF LOGHUB" (no SPDX license) permits research/academic use on condition that we reference the loghub repository and cite the Loghub (ISSRE 2023) and Loghub-2.0 (ISSTA 2024) papers. Our use (course project, no redistribution of data) complies.
 - **What the labels support:** block-level anomaly detection (normal vs anomalous). **What they don't support:** root cause. There are no root-cause labels. Root-cause hypotheses are therefore evaluated through hand-reviewed scenarios (Section 9), not against the dataset.
 - **Handling:** the dataset is **not committed** to the repository. `scripts/download_data.py` fetches it and verifies checksums. We work with a reproducible, seeded subset (for example 50k–200k lines) for development.
 
@@ -125,14 +125,14 @@ All agent outputs are structured JSON validated against schemas. Invalid outputs
 
 | Layer | Proposed choice | Status |
 |---|---|---|
-| Log parsing | Drain3 (template mining) | Proposed |
+| Log parsing | Drain3 (template mining) | Decided |
 | Anomaly detection | Event-count vectors per block → logistic regression / Isolation Forest (scikit-learn), with a keyword baseline | Proposed |
 | Evidence retrieval | Structured filters (block, time, template) + embedding search over templates (CPU sentence-transformers) | Proposed |
-| Agent orchestration | **[TBD]** LangGraph vs a lightweight custom state machine | Open |
-| LLM | **[TBD]** API provider and model (small model for triage, stronger model for hypothesis/review) | Open |
-| Backend | Python, FastAPI | Proposed |
+| Agent orchestration | LangGraph (stateful graph, feedback loop, resumable runs) | Decided |
+| LLM | Google Gemini API: a Flash-class model for triage/retrieval, a Pro-class model for hypothesis and review; the free tier is used for development | Decided |
+| Backend | Python, FastAPI | Decided |
 | Storage | SQLite for development, PostgreSQL optional | Proposed |
-| Frontend | **[TBD]** React + TypeScript vs Streamlit | Open |
+| Frontend | React + TypeScript (Vite) | Decided |
 | Tooling | Docker Compose, GitHub Actions CI, pytest | Proposed |
 
 Technical work beyond "calling an API": the parsing and detection pipeline, the evidence retrieval and citation validation, the injection guard, the orchestrated feedback loop, and the full evaluation harness.
@@ -187,7 +187,7 @@ Each release gets a Git tag, a short changelog and a reproducible demo/test comm
 |---|---|---|
 | Late repository start (created 2026-12-08) | Less visible history | Weekly PROGRESS entries from now on; small, frequent PRs |
 | v0.2 week overlaps with thesis presentations and holidays | Integration delay | Agree integration owner per week; freeze interfaces (agent contracts, DB schema) by v0.1 |
-| LLM cost overruns | Budget | Per-case token cap, small model for triage, cached responses for evaluation runs |
+| LLM cost / free-tier rate limits (Gemini) | Budget, slow evaluation runs | Per-case token cap, Flash-class model for triage, cached responses for evaluation runs, retry with backoff |
 | Hallucinated citations | Core requirement fails | Citation validator rejects non-existent line IDs; reviewer agent checks claim/evidence match |
 | No root-cause ground truth | Weak evaluation | Hand-reviewed scenarios with team gold judgments; inter-member agreement check |
 | Prompt injection via log text | Security / wrong conclusions | Sanitiser, data/instruction separation, dedicated injection test set |
